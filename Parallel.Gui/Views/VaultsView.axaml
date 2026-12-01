@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Parallel.Gui.ViewModels"
+             xmlns:local="using:Parallel.Gui"
+             xmlns:parts="using:Parallel.Gui.Views.Parts"
+             x:Class="Parallel.Gui.Views.VaultsView"
+             x:DataType="vm:VaultsViewModel">
+
+    <ScrollViewer>
+        <StackPanel Classes="page form">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="page-title" Text="Vaults" />
+                    <TextBlock Classes="page-subtitle" TextWrapping="Wrap"
+                               Text="Where backups are stored. Vaults are shared with the parallel command-line tool on this computer." />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="primary" Command="{Binding AddCommand}" IsEnabled="{Binding IsIdle}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Data="{x:Static local:Icons.Plus}" />
+                        <TextBlock Text="Add vault…" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <parts:OperationStatus />
+
+            <!-- Empty state (this page has its own Add button, so not the shared NoVaultCard) -->
+            <Border Classes="card" Padding="18,16" IsVisible="{Binding HasNoVaults}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <Border Classes="icon-tile lg">
+                        <PathIcon Data="{x:Static local:Icons.Vault}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Classes="row-title" Text="No vault yet" />
+                        <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                   Text="Add one to start backing up: a folder or external drive, an S3-compatible bucket, or an SSH server." />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Items}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="12" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:VaultItemViewModel">
+                        <Border Classes="card" Padding="18,16">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                <Border Classes="icon-tile lg" VerticalAlignment="Top">
+                                    <PathIcon Data="{x:Static local:Icons.Vault}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                        <TextBlock Classes="section" Text="{Binding Name}" VerticalAlignment="Center" />
+                                        <Border Classes="badge accent">
+                                            <TextBlock Text="{Binding TypeText}" />
+                                        </Border>
+                                    </WrapPanel>
+                                    <TextBlock Classes="mono small" Text="{Binding Location}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="muted small">
+                                        <Run Text="{Binding SourcesText}" />
+                                        <Run Text=" · " />
+                                        <Run Text="{Binding PassphraseText}" />
+                                    </TextBlock>
+                                    <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0">
+                                        <Button Classes="sm" Command="{Binding Owner.ChangePassphraseCommand}" CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <PathIcon Data="{x:Static local:Icons.Key}" />
+                                                <TextBlock Text="Change passphrase…" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Classes="sm" Command="{Binding Owner.RecoverySheetCommand}" CommandParameter="{Binding}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <PathIcon Data="{x:Static local:Icons.ShieldCheck}" />
+                                                <TextBlock Text="Recovery sheet…" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Classes="ghost sm" Content="Remove passphrase…" Command="{Binding Owner.RemovePassphraseCommand}" CommandParameter="{Binding}" />
+                                        <Button Classes="danger sm" Content="Remove vault…" Command="{Binding Owner.RemoveCommand}" CommandParameter="{Binding}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                                <!-- Same setting as "Use this vault" on the Backup page -->
+                                <StackPanel Grid.Column="2" Spacing="2" HorizontalAlignment="Right"
+                                            ToolTip.Tip="Include this vault when backing up without naming one ('parallel sync', Back up now)">
+                                    <TextBlock Classes="muted small" Text="Use this vault" HorizontalAlignment="Right" />
+                                    <ToggleSwitch IsChecked="{Binding Enabled}" OnContent="" OffContent="" HorizontalAlignment="Right" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

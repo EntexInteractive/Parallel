@@ -1,12 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net9.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Configurations>Debug;Release;Analyze</Configurations>
         <RootNamespace>Parallel.Core</RootNamespace>
         <Platforms>AnyCPU</Platforms>
         <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <AssemblyName>Parallel.Core</AssemblyName>
         <AssemblyVersion>0.0.0.0</AssemblyVersion>
         <Company>Entex Interactive, LLC</Company>
@@ -35,19 +36,19 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="System.IO.Hashing" Version="10.0.14" />
         <PackageReference Include="AWSSDK.S3" Version="4.0.104.5" />
-        <PackageReference Include="Dapper" Version="2.1.89" />
-        <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.10" />
-        <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.13" />
-        <PackageReference Include="Newtonsoft.Json" Version="13.0.4"/>
-        <PackageReference Include="Serilog" Version="4.4.0"/>
+        <PackageReference Include="Konscious.Security.Cryptography.Argon2" Version="1.3.1" />
+        <PackageReference Include="Serilog" Version="4.4.0" />
         <PackageReference Include="SSH.NET" Version="2026.0.0" />
-        <PackageReference Include="ZstdSharp" Version="0.7.2"/>
+        <PackageReference Include="System.Management" Version="10.0.14" />
+        <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.14" />
+        <PackageReference Include="ZstdSharp.Port" Version="0.8.6" />
     </ItemGroup>
 
     <ItemGroup>
-        <Using Include="Newtonsoft.Json"/>
-        <Using Include="Serilog"/>
+        <InternalsVisibleTo Include="Parallel.Tests" />
+        <Using Include="Serilog" />
     </ItemGroup>
 
 </Project>

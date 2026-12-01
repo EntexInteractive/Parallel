@@ -1,0 +1,140 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Parallel.Gui.ViewModels"
+             xmlns:local="using:Parallel.Gui"
+             x:Class="Parallel.Gui.Views.CleanerView"
+             x:DataType="vm:CleanerViewModel">
+
+    <Grid Classes="page" RowDefinitions="Auto,Auto,*" RowSpacing="16">
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Classes="page-title" Text="Cleaner" />
+            <TextBlock Classes="page-subtitle"
+                       Text="Clear out temp files, caches and other junk. Nothing is removed until you confirm, and by default it goes to the Recycle Bin / Trash." />
+        </StackPanel>
+
+        <!-- Summary + actions -->
+        <Border Grid.Row="1" Classes="card" Padding="18,16">
+            <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <Border Classes="icon-tile lg">
+                        <PathIcon Data="{x:Static local:Icons.Broom}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Classes="muted small" Text="Can be cleaned (selected items)" />
+                        <TextBlock Classes="stat-value" Text="{Binding TotalText}" />
+                        <TextBlock Classes="muted small" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Panel>
+                            <Button MinWidth="120" Content="Analyze" Command="{Binding AnalyzeCommand}"
+                                    IsVisible="{Binding !IsBusy}" />
+                            <Button MinWidth="120" Content="Cancel" Command="{Binding AnalyzeCancelCommand}"
+                                    IsVisible="{Binding IsBusy}" />
+                        </Panel>
+                        <Button Classes="primary" MinWidth="120" Command="{Binding CleanCommand}" IsEnabled="{Binding !IsBusy}">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Data="{x:Static local:Icons.Broom}" />
+                                <TextBlock Text="Clean…" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+                <ProgressBar Classes="thin" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,16,*">
+            <!-- All items in one list -->
+            <Border Grid.Column="0" Classes="card">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="card-header">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                            <TextBlock Classes="section" Text="What to clean" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="ghost sm" Content="{Binding RestoreText}"
+                                    Command="{Binding RestoreHiddenCommand}" IsVisible="{Binding HasHiddenRules}" />
+                            <Button Grid.Column="2" Classes="sm" Command="{Binding AddLocationCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Data="{x:Static local:Icons.Plus}" />
+                                    <TextBlock Text="Add location…" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <ScrollViewer>
+                        <ItemsControl ItemsSource="{Binding Rules}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CleanerRuleViewModel">
+                                    <Border Classes="row clickable" Tag="{Binding}" PointerPressed="OnRulePressed">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                                            <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}"
+                                                      VerticalAlignment="Top" Margin="0,-4,0,0" />
+                                            <StackPanel Grid.Column="1" Spacing="3">
+                                                <WrapPanel ItemSpacing="6" LineSpacing="4">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                    <Border Classes="badge">
+                                                        <TextBlock Text="{Binding CategoryText}" />
+                                                    </Border>
+                                                    <Border Classes="badge accent" IsVisible="{Binding IsEdited}"
+                                                            ToolTip.Tip="You changed this preset. Edit it to reset to the default.">
+                                                        <TextBlock Text="Edited" />
+                                                    </Border>
+                                                    <Border Classes="badge warning" IsVisible="{Binding RequiresAdmin}"
+                                                            ToolTip.Tip="Some files need administrator rights; those will be skipped.">
+                                                        <TextBlock Text="Admin" />
+                                                    </Border>
+                                                </WrapPanel>
+                                                <TextBlock Text="{Binding Description}" Classes="muted small" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Status}" Classes="subtle small"
+                                                           IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Classes="badge accent" VerticalAlignment="Top"
+                                                    IsVisible="{Binding FoundText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                                <TextBlock Text="{Binding FoundText}" />
+                                            </Border>
+                                            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,-4,-6,0">
+                                                <Button Classes="icon" ToolTip.Tip="{Binding EditTip}" IsVisible="{Binding IsEditable}"
+                                                        Command="{Binding $parent[UserControl].((vm:CleanerViewModel)DataContext).EditRuleCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <PathIcon Data="{x:Static local:Icons.Rename}" />
+                                                </Button>
+                                                <Button Classes="icon" ToolTip.Tip="{Binding RemoveTip}"
+                                                        Command="{Binding $parent[UserControl].((vm:CleanerViewModel)DataContext).RemoveRuleCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <PathIcon Data="{x:Static local:Icons.Close}" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- Details -->
+            <Border Grid.Column="2" Classes="card">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="card-header">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="section" Text="{Binding SelectedRule.Name, FallbackValue='Details'}" />
+                            <TextBlock Classes="muted small" Text="{Binding SelectedRule.FoundText, FallbackValue='Click an item to see what was found.'}" />
+                        </StackPanel>
+                    </Border>
+                    <ListBox Classes="dense" ItemsSource="{Binding SelectedRule.TopItems}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CleanItemRow">
+                                <Grid ColumnDefinitions="*,80" ColumnSpacing="8">
+                                    <TextBlock Text="{Binding Path}" TextTrimming="PathSegmentEllipsis" Classes="small"
+                                               ToolTip.Tip="{Binding Path}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SizeText}" HorizontalAlignment="Right" Classes="small muted" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

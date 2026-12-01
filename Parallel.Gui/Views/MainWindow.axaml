@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Parallel.Gui.ViewModels"
+        xmlns:local="using:Parallel.Gui"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
+        x:Class="Parallel.Gui.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/parallel.ico"
+        Width="1320" Height="840" MinWidth="980" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Title="Parallel Desktop">
+
+    <Window.Resources>
+        <!-- One template for all three navigation lists -->
+        <DataTemplate x:Key="NavItemTemplate" x:DataType="vm:PageViewModel">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <PathIcon Data="{Binding Icon}" Width="16" Height="16" />
+                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid ColumnDefinitions="232,*">
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}"
+                BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="14,18,14,14">
+                <!-- Brand -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="6,0,0,26">
+                    <Border Width="34" Height="34" CornerRadius="17" BoxShadow="0 2 6 0 #40DD0000">
+                        <Image Source="/Assets/parallel.png" Width="34" Height="34" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Parallel" FontSize="15" FontWeight="Bold" LetterSpacing="-0.2" />
+                        <TextBlock Text="File manager" FontSize="11" Classes="subtle" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Footer -->
+                <StackPanel DockPanel.Dock="Bottom" Spacing="6">
+                    <Border Height="1" Background="{DynamicResource StrokeBrush}" Margin="0,0,0,6" />
+                    <ListBox Classes="nav" ItemsSource="{Binding FooterPages}" SelectedItem="{Binding SelectedFooterPage}"
+                             ItemTemplate="{StaticResource NavItemTemplate}" />
+                </StackPanel>
+
+                <!-- Main navigation -->
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="label" Text="BACKUP" Margin="10,0,0,4" />
+                    <ListBox Classes="nav" ItemsSource="{Binding BackupPages}" SelectedItem="{Binding SelectedBackupPage}"
+                             ItemTemplate="{StaticResource NavItemTemplate}" />
+                    <TextBlock Classes="label" Text="TOOLS" Margin="10,16,0,4" />
+                    <ListBox Classes="nav" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedMainPage}"
+                             ItemTemplate="{StaticResource NavItemTemplate}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Current page (resolved by ViewLocator: XxxViewModel -> XxxView) -->
+        <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" />
+    </Grid>
+</Window>

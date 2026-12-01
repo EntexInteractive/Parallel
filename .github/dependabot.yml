@@ -14,7 +14,7 @@ updates:
     target-branch: "main"
 
   - package-ecosystem: "nuget"
-    directory: "/Parallel.Desktop"
+    directory: "/Parallel.Gui"
     schedule:
       interval: "daily"
     target-branch: "main"

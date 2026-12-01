@@ -1,0 +1,270 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Parallel.Gui.ViewModels"
+             xmlns:local="using:Parallel.Gui"
+             x:Class="Parallel.Gui.Views.BrowserTabView"
+             x:DataType="vm:BrowserTabViewModel">
+
+    <UserControl.Styles>
+        <!-- Backup status: green backed up, yellow changed or new, red deleted (still in the vault). -->
+        <Style Selector="TextBlock.entry-name.backed-up">
+            <Setter Property="Foreground" Value="{DynamicResource BackedUpBrush}" />
+        </Style>
+        <Style Selector="TextBlock.entry-name.not-backed-up">
+            <Setter Property="Foreground" Value="{DynamicResource NotBackedUpBrush}" />
+        </Style>
+        <Style Selector="TextBlock.entry-name.deleted">
+            <Setter Property="Foreground" Value="{DynamicResource DeletedBrush}" />
+            <Setter Property="FontStyle" Value="Italic" />
+        </Style>
+        <Style Selector="TextBlock.entry-name.offloaded">
+            <Setter Property="Foreground" Value="{DynamicResource OnlineOnlyBrush}" />
+        </Style>
+        <Style Selector="TextBlock.entry-name.ignored">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <!-- Navigation bar -->
+        <Border DockPanel.Dock="Top" Classes="card-header" Padding="8">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*" ColumnSpacing="2">
+                <Button Grid.Column="0" Classes="icon" Command="{Binding GoBackCommand}" ToolTip.Tip="Back (Alt+Left)">
+                    <PathIcon Data="{x:Static local:Icons.ArrowLeft}" />
+                </Button>
+                <Button Grid.Column="1" Classes="icon" Command="{Binding GoForwardCommand}" ToolTip.Tip="Forward (Alt+Right)">
+                    <PathIcon Data="{x:Static local:Icons.ArrowRight}" />
+                </Button>
+                <Button Grid.Column="2" Classes="icon" Command="{Binding GoUpCommand}" ToolTip.Tip="Up (Alt+Up)">
+                    <PathIcon Data="{x:Static local:Icons.ArrowUp}" />
+                </Button>
+                <Button Grid.Column="3" Classes="icon" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh (F5)">
+                    <PathIcon Data="{x:Static local:Icons.Refresh}" />
+                </Button>
+                <TextBox Grid.Column="4" Text="{Binding PathText}" Margin="8,0,0,0">
+                    <TextBox.InnerLeftContent>
+                        <PathIcon Data="{x:Static local:Icons.Folder}" Width="14" Height="14" Margin="10,0,0,0"
+                                  Foreground="{DynamicResource TextMutedBrush}" />
+                    </TextBox.InnerLeftContent>
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding NavigateToPathTextCommand}" />
+                    </TextBox.KeyBindings>
+                </TextBox>
+            </Grid>
+        </Border>
+
+        <!-- Action bar -->
+        <Border DockPanel.Dock="Top" Classes="card-header" Padding="8,6">
+            <WrapPanel ItemSpacing="2" LineSpacing="2">
+                <Button Classes="ghost" Command="{Binding NewFolderCommand}" ToolTip.Tip="New folder (Ctrl+Shift+N)">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Data="{x:Static local:Icons.FolderPlus}" />
+                        <TextBlock Text="New folder…" />
+                    </StackPanel>
+                </Button>
+                <Border Classes="divider" Height="20" />
+                <Button Classes="icon" Command="{Binding CutCommand}" ToolTip.Tip="Cut (Ctrl+X)">
+                    <PathIcon Data="{x:Static local:Icons.Cut}" />
+                </Button>
+                <Button Classes="icon" Command="{Binding CopyCommand}" ToolTip.Tip="Copy (Ctrl+C)">
+                    <PathIcon Data="{x:Static local:Icons.Copy}" />
+                </Button>
+                <Button Classes="icon" Command="{Binding PasteCommand}" ToolTip.Tip="Paste (Ctrl+V)">
+                    <PathIcon Data="{x:Static local:Icons.Paste}" />
+                </Button>
+                <Button Classes="icon" Command="{Binding RenameCommand}" ToolTip.Tip="Rename (F2)">
+                    <PathIcon Data="{x:Static local:Icons.Rename}" />
+                </Button>
+                <Button Classes="icon" Command="{Binding DeleteCommand}" ToolTip.Tip="Delete (Del), Shift+Del deletes permanently">
+                    <PathIcon Data="{x:Static local:Icons.Delete}" />
+                </Button>
+                <Border Classes="divider" Height="20" />
+                <Button Classes="ghost" Command="{Binding AnalyzeHereCommand}" ToolTip.Tip="Analyze disk usage of this folder">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Data="{x:Static local:Icons.ChartPie}" />
+                        <TextBlock Text="Analyze" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="ghost" Command="{Binding FindDuplicatesHereCommand}" ToolTip.Tip="Find duplicate files in this folder">
+                    <StackPanel Orientation="Horizontal">
+                        <PathIcon Data="{x:Static local:Icons.Copy}" />
+                        <TextBlock Text="Duplicates" />
+                    </StackPanel>
+                </Button>
+                <Border Classes="divider" Height="20" />
+                <Button Classes="ghost" Command="{Binding ShowHistoryCommand}" Content="Versions"
+                        ToolTip.Tip="Every version the vault has of the selected item (or this folder)" />
+                <Button Classes="ghost" Command="{Binding BackUpNowCommand}" Content="Back up now"
+                        ToolTip.Tip="Save a version of the selected items (or this folder) now" />
+                <Button Classes="ghost" Command="{Binding CreateRestorePointCommand}" Content="Restore point…"
+                        ToolTip.Tip="Save everything this vault backs up as it is now, kept until you delete it" />
+                <Button Classes="ghost" Command="{Binding RollBackCommand}" Content="Roll back…"
+                        ToolTip.Tip="Put the selected folder (or this one) back exactly as it was at a restore point or earlier time" />
+                <ComboBox ItemsSource="{x:Static vm:BrowserTabViewModel.FilterNames}" SelectedIndex="{Binding FilterIndex}"
+                          MinWidth="140" Margin="6,0,0,0" ToolTip.Tip="Show only items in this backup state" />
+            </WrapPanel>
+        </Border>
+
+        <!-- Status / progress -->
+        <Border DockPanel.Dock="Bottom" Classes="card-footer">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding StatusText}" Classes="muted small" TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding !IsBusy}" VerticalAlignment="Center" />
+                <StackPanel Spacing="4" IsVisible="{Binding IsBusy}" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding BusyText}" Classes="small" TextTrimming="CharacterEllipsis" />
+                    <ProgressBar Classes="thin" Value="{Binding Progress}" Maximum="100" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="sm" Content="Cancel" Margin="10,0,0,0"
+                        Command="{Binding CancelOperationCommand}" IsVisible="{Binding IsBusy}" />
+            </Grid>
+        </Border>
+
+        <!-- Versions pane -->
+        <Border DockPanel.Dock="Right" Width="340" IsVisible="{Binding IsHistoryOpen}" BorderThickness="1,0,0,0"
+                BorderBrush="{DynamicResource StrokeBrush}">
+            <DockPanel DataContext="{Binding History}" x:DataType="vm:VersionHistoryViewModel">
+                <Border DockPanel.Dock="Top" Classes="card-header" Padding="14,6,8,6">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Summary}" Classes="muted small" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="icon" Command="{Binding RefreshCommand}" ToolTip.Tip="Refresh">
+                            <PathIcon Data="{x:Static local:Icons.Refresh}" />
+                        </Button>
+                        <Button Grid.Column="2" Classes="icon" ToolTip.Tip="Close"
+                                Command="{Binding $parent[UserControl].((vm:BrowserTabViewModel)DataContext).CloseHistoryCommand}">
+                            <PathIcon Data="{x:Static local:Icons.Close}" />
+                        </Button>
+                    </Grid>
+                </Border>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}"
+                           TextWrapping="Wrap" Classes="muted small" Margin="14,10" />
+                <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Classes="thin" IsVisible="{Binding IsLoading}" />
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding Versions}" Margin="10,8">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:VersionRow">
+                                <Border Classes="item">
+                                    <StackPanel Spacing="3">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding Title}" FontWeight="Medium" />
+                                            <TextBlock Grid.Column="1" Text="{Binding WhenText}" Classes="muted small" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <TextBlock Text="{Binding Detail}" Classes="muted small" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding RestorePointText}" Classes="small" IsVisible="{Binding HasRestorePoint}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,4,0,0">
+                                            <Button Classes="sm" Content="Restore" IsVisible="{Binding CanRestore}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:VersionHistoryViewModel)DataContext).RestoreCommand}" CommandParameter="{Binding}" />
+                                            <Button Classes="sm" Content="Open copy" IsVisible="{Binding CanOpen}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:VersionHistoryViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}" />
+                                            <Button Classes="sm" Content="Save copy…" IsVisible="{Binding CanSaveCopy}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:VersionHistoryViewModel)DataContext).SaveCopyCommand}" CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- Column headers -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,90,160,110,100,64" Margin="8,6,26,0">
+            <Button Grid.Column="0" Classes="header" Content="{Binding NameHeader}" Command="{Binding SortByCommand}" CommandParameter="Name" Padding="38,4,8,4" />
+            <Button Grid.Column="1" Classes="header" Content="{Binding SizeHeader}" Command="{Binding SortByCommand}" CommandParameter="Size" HorizontalContentAlignment="Right" />
+            <Button Grid.Column="2" Classes="header" Content="{Binding ModifiedHeader}" Command="{Binding SortByCommand}" CommandParameter="Modified" Padding="14,4,8,4" />
+            <Button Grid.Column="3" Classes="header" Content="{Binding TypeHeader}" Command="{Binding SortByCommand}" CommandParameter="Type" />
+            <TextBlock Grid.Column="4" Classes="column-header" Text="Backup" Margin="8,0" />
+            <TextBlock Grid.Column="5" Classes="column-header" Text="Versions" HorizontalAlignment="Right" Margin="0,0,8,0" />
+        </Grid>
+
+        <Panel>
+            <ListBox x:Name="EntryList" Classes="dense" ItemsSource="{Binding Entries}" SelectionMode="Multiple"
+                     Padding="8,2,8,6">
+                <ListBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding OpenSelectedCommand}" />
+                    <KeyBinding Gesture="Back" Command="{Binding GoBackCommand}" />
+                    <KeyBinding Gesture="Alt+Left" Command="{Binding GoBackCommand}" />
+                    <KeyBinding Gesture="Alt+Right" Command="{Binding GoForwardCommand}" />
+                    <KeyBinding Gesture="Alt+Up" Command="{Binding GoUpCommand}" />
+                    <KeyBinding Gesture="F5" Command="{Binding RefreshCommand}" />
+                    <KeyBinding Gesture="F2" Command="{Binding RenameCommand}" />
+                    <KeyBinding Gesture="Delete" Command="{Binding DeleteCommand}" />
+                    <KeyBinding Gesture="Shift+Delete" Command="{Binding DeletePermanentlyCommand}" />
+                    <KeyBinding Gesture="Ctrl+C" Command="{Binding CopyCommand}" />
+                    <KeyBinding Gesture="Ctrl+X" Command="{Binding CutCommand}" />
+                    <KeyBinding Gesture="Ctrl+V" Command="{Binding PasteCommand}" />
+                    <KeyBinding Gesture="Ctrl+Shift+N" Command="{Binding NewFolderCommand}" />
+                    <KeyBinding Gesture="Ctrl+T" Command="{Binding Pane.NewTabCommand}" />
+                    <KeyBinding Gesture="Ctrl+W" Command="{Binding Pane.CloseTabCommand}" />
+                </ListBox.KeyBindings>
+                <ListBox.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Open" Command="{Binding OpenSelectedCommand}" InputGesture="Enter" />
+                        <MenuItem Header="Open in new tab" Command="{Binding OpenInNewTabCommand}" />
+                        <MenuItem Header="Show in folder" Command="{Binding RevealCommand}" />
+                        <Separator />
+                        <MenuItem Header="Cut" Command="{Binding CutCommand}" InputGesture="Ctrl+X" />
+                        <MenuItem Header="Copy" Command="{Binding CopyCommand}" InputGesture="Ctrl+C" />
+                        <MenuItem Header="Paste" Command="{Binding PasteCommand}" InputGesture="Ctrl+V" />
+                        <MenuItem Header="Copy to other pane" Command="{Binding CopyToOtherPaneCommand}" />
+                        <MenuItem Header="Move to other pane" Command="{Binding MoveToOtherPaneCommand}" />
+                        <Separator />
+                        <MenuItem Header="Rename…" Command="{Binding RenameCommand}" InputGesture="F2" />
+                        <MenuItem Header="Delete…" Command="{Binding DeleteCommand}" InputGesture="Delete" />
+                        <MenuItem Header="Delete permanently…" Command="{Binding DeletePermanentlyCommand}" InputGesture="Shift+Delete" />
+                        <MenuItem Header="New folder…" Command="{Binding NewFolderCommand}" InputGesture="Ctrl+Shift+N" />
+                        <Separator />
+                        <MenuItem Header="Analyze disk usage here" Command="{Binding AnalyzeHereCommand}" />
+                        <MenuItem Header="Find duplicates here" Command="{Binding FindDuplicatesHereCommand}" />
+                        <Separator />
+                        <MenuItem Header="Versions" Command="{Binding ShowHistoryCommand}" />
+                        <MenuItem Header="Restore" Command="{Binding RestoreSelectedCommand}" />
+                        <MenuItem Header="Restore a copy to…" Command="{Binding RestoreSelectedAsCopyCommand}" />
+                        <MenuItem Header="Roll back folder…" Command="{Binding RollBackCommand}" />
+                        <MenuItem Header="Back up now" Command="{Binding BackUpNowCommand}" />
+                        <MenuItem Header="Back up this folder…" Command="{Binding BackUpThisFolderCommand}" />
+                        <MenuItem Header="Stop backing up…" Command="{Binding StopBackingUpCommand}" />
+                        <MenuItem Header="Ignore…" Command="{Binding IgnoreCommand}" />
+                        <MenuItem Header="Don't ignore" Command="{Binding UnignoreCommand}" />
+                        <Separator />
+                        <MenuItem Header="Free up space (online-only)…" Command="{Binding FreeUpSpaceCommand}" />
+                        <MenuItem Header="Download" Command="{Binding DownloadCommand}" />
+                        <MenuItem Header="Delete from vault…" Command="{Binding DeleteFromVaultCommand}" />
+                    </ContextMenu>
+                </ListBox.ContextMenu>
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FileEntryViewModel">
+                        <Grid ColumnDefinitions="*,90,160,110,100,64" Opacity="{Binding Opacity}" Background="Transparent"
+                              ToolTip.Tip="{Binding BackupTip}">
+                            <DockPanel Grid.Column="0">
+                                <PathIcon DockPanel.Dock="Left" Classes="file" Classes.folder="{Binding IsDirectory}" Data="{Binding Icon}"
+                                          Margin="4,0,12,0" />
+                                <TextBlock Classes="entry-name" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           Margin="0,0,8,0"
+                                           Classes.backed-up="{Binding IsBackedUp}"
+                                           Classes.not-backed-up="{Binding IsNotBackedUp}"
+                                           Classes.deleted="{Binding IsDeleted}"
+                                           Classes.offloaded="{Binding IsOffloaded}"
+                                           Classes.ignored="{Binding IsIgnored}" />
+                            </DockPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding SizeText}" HorizontalAlignment="Right"
+                                       VerticalAlignment="Center" Margin="0,0,8,0" Classes="muted" />
+                            <TextBlock Grid.Column="2" Text="{Binding ModifiedText}" VerticalAlignment="Center"
+                                       Margin="14,0,8,0" Classes="muted" />
+                            <TextBlock Grid.Column="3" Text="{Binding TypeText}" VerticalAlignment="Center"
+                                       Margin="8,0" Classes="muted" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="4" Text="{Binding StatusText}" VerticalAlignment="Center"
+                                       Margin="8,0" Classes="muted small" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="5" Text="{Binding VersionsText}" VerticalAlignment="Center"
+                                       HorizontalAlignment="Right" Margin="0,0,8,0" Classes="muted" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <ProgressBar IsIndeterminate="True" Classes="thin" VerticalAlignment="Top" IsVisible="{Binding IsLoading}" />
+        </Panel>
+    </DockPanel>
+</UserControl>

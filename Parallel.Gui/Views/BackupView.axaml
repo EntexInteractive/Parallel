@@ -1,0 +1,213 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Parallel.Gui.ViewModels"
+             xmlns:local="using:Parallel.Gui"
+             xmlns:parts="using:Parallel.Gui.Views.Parts"
+             x:Class="Parallel.Gui.Views.BackupView"
+             x:DataType="vm:BackupViewModel">
+
+    <ScrollViewer>
+        <StackPanel Classes="page form">
+            <!-- Header -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="page-title" Text="Backup" />
+                    <TextBlock Classes="page-subtitle" Text="Choose what to back up, then back it up into an encrypted, deduplicated vault." />
+                </StackPanel>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding VaultNames}" SelectedItem="{Binding SelectedVaultName}"
+                          IsVisible="{Binding HasVaults}" IsEnabled="{Binding IsIdle}" MinWidth="200" VerticalAlignment="Center" />
+            </Grid>
+
+            <parts:NoVaultCard />
+
+            <StackPanel Spacing="16" IsVisible="{Binding HasVaults}">
+                <!-- Run -->
+                <Border Classes="card" Padding="18,16">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                            <Border Classes="icon-tile lg">
+                                <PathIcon Data="{x:Static local:Icons.Backup}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Classes="muted small" Text="{Binding Location}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" FontWeight="Medium" />
+                                <TextBlock Classes="muted small" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <Panel Grid.Column="2" VerticalAlignment="Center">
+                                <Button Classes="primary" MinWidth="120" Command="{Binding BackUpNowCommand}" IsVisible="{Binding IsIdle}"
+                                        IsEnabled="{Binding HasSources}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <PathIcon Data="{x:Static local:Icons.Play}" />
+                                        <TextBlock Text="Back up now" />
+                                    </StackPanel>
+                                </Button>
+                                <Button MinWidth="120" Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}" />
+                            </Panel>
+                        </Grid>
+                        <StackPanel Spacing="6" IsVisible="{Binding IsBusy}">
+                            <ProgressBar Classes="thin" Minimum="0" Maximum="1" Value="{Binding ProgressValue}"
+                                         IsIndeterminate="{Binding ProgressIndeterminate}" />
+                            <TextBlock Classes="small" Text="{Binding ProgressText}" />
+                            <TextBlock Classes="subtle small mono" Text="{Binding CurrentFile}" TextTrimming="PathSegmentEllipsis" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Errors of the last run -->
+                <Border Classes="card" IsVisible="{Binding HasErrors}">
+                    <StackPanel>
+                        <Border Classes="card-header">
+                            <TextBlock Classes="section" Text="Items that could not be backed up" />
+                        </Border>
+                        <ScrollViewer MaxHeight="220">
+                            <ItemsControl ItemsSource="{Binding Errors}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:BackupErrorRow">
+                                        <Border Classes="row">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Classes="mono small" Text="{Binding Path}" TextTrimming="PathSegmentEllipsis" />
+                                                <TextBlock Classes="muted small" Text="{Binding Message}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <Grid ColumnDefinitions="*,16,*">
+                    <!-- Sources -->
+                    <Border Grid.Column="0" Classes="card" VerticalAlignment="Top">
+                        <StackPanel>
+                            <Border Classes="card-header">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="section" Text="What to back up" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Classes="sm" Command="{Binding AddSourceCommand}" IsEnabled="{Binding IsIdle}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <PathIcon Data="{x:Static local:Icons.Plus}" />
+                                            <TextBlock Text="Add folder…" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </Border>
+                            <TextBlock Classes="muted small" Margin="14,12" IsVisible="{Binding !HasSources}" TextWrapping="Wrap"
+                                       Text="Nothing selected yet. Add the folders you want to protect, such as Documents or Pictures." />
+                            <ItemsControl ItemsSource="{Binding Sources}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Border Classes="row">
+                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                                <PathIcon Classes="folder" Data="{x:Static local:Icons.Folder}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding}" VerticalAlignment="Center" TextTrimming="PathSegmentEllipsis" />
+                                                <Button Grid.Column="2" Classes="icon" ToolTip.Tip="Stop backing this up (existing snapshots keep it)"
+                                                        Command="{Binding $parent[UserControl].((vm:BackupViewModel)DataContext).RemoveSourceCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <PathIcon Data="{x:Static local:Icons.Close}" />
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Excludes -->
+                    <Border Grid.Column="2" Classes="card" VerticalAlignment="Top">
+                        <StackPanel>
+                            <Border Classes="card-header">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="section" Text="What to skip" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Classes="sm" Command="{Binding AddExcludeCommand}" IsEnabled="{Binding IsIdle}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <PathIcon Data="{x:Static local:Icons.Plus}" />
+                                            <TextBlock Text="Add pattern…" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Excludes}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Border Classes="row">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                <TextBlock Classes="mono" Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                <Button Grid.Column="1" Classes="icon" ToolTip.Tip="Remove pattern"
+                                                        Command="{Binding $parent[UserControl].((vm:BackupViewModel)DataContext).RemoveExcludeCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <PathIcon Data="{x:Static local:Icons.Close}" />
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <StackPanel Margin="14,10,14,0" Spacing="4" IsVisible="{Binding HasGlobalIgnore}">
+                                <TextBlock Classes="muted small" Text="Global ignore rules (every vault):" />
+                                <ItemsControl ItemsSource="{Binding GlobalIgnore}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <TextBlock Classes="mono small" Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                            <Button Margin="14,10,14,0" Classes="sm" Content="Edit global ignore rules" Command="{Binding GoToSettingsCommand}" />
+                            <TextBlock Classes="subtle small" Margin="14,10" TextWrapping="Wrap" Text="{Binding DefaultExcludesText}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Options -->
+                <Border Classes="card">
+                    <StackPanel>
+                        <Border Classes="card-header">
+                            <TextBlock Classes="section" Text="Options" />
+                        </Border>
+                        <Border Classes="row first">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="row-title" Text="Use this vault" />
+                                    <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                               Text="Include this vault when backing up without naming one ('parallel sync', Back up now)." />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Enabled}" OnContent="" OffContent="" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="row">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="row-title" Text="Continuous versions" />
+                                    <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                               Text="Save a new version of your files shortly after they change, while Parallel is open." />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding ContinuousVersions}" OnContent="" OffContent="" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="row" IsVisible="{Binding VssSupported}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="row-title" Text="Back up open files (Volume Shadow Copy)" />
+                                    <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                               Text="Reads a consistent copy of files other programs have open. Only works when Parallel runs as administrator." />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseVss}" OnContent="" OffContent="" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="row">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="row-title" Text="Stay on one file system" />
+                                    <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                               Text="Don't follow into other drives or network shares mounted inside the selected folders." />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1" IsChecked="{Binding OneFileSystem}" OnContent="" OffContent="" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

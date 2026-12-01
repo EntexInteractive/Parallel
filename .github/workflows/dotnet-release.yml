@@ -73,7 +73,9 @@ jobs:
           }
 
           $projects = @(
-              @{ name="cmd"; path="Parallel.Cli/Parallel.Cli.csproj" }
+              @{ name="cmd"; path="Parallel.Cli/Parallel.Cli.csproj"; extra=@() },
+              # The desktop app ships its native Avalonia/Skia libraries inside the single file.
+              @{ name="desktop"; path="Parallel.Gui/Parallel.Gui.csproj"; extra=@("--self-contained", "/p:IncludeNativeLibrariesForSelfExtract=true") }
           )
 
           $distRoot = Join-Path $env:GITHUB_WORKSPACE "dist"
@@ -83,7 +85,10 @@ jobs:
               $outputDir = Join-Path $env:GITHUB_WORKSPACE "dist/$($proj.name)/$os/$arch"
               New-Item -ItemType Directory -Force -Path $outputDir
 
-              dotnet publish $proj.path -c Release -r $rid /p:PublishSingleFile=true /p:DebugType=None /p:DebugSymbols=false /p:PublishDir=$outputDir
+              dotnet publish $proj.path -c Release -r $rid /p:PublishSingleFile=true /p:DebugType=None /p:DebugSymbols=false /p:PublishDir=$outputDir @($proj.extra)
+
+              # SkiaSharp/HarfBuzz ship ~100 MB of native .pdb files next to the exe; they aren't needed to run.
+              Remove-Item "$outputDir/*.pdb" -ErrorAction SilentlyContinue
 
               $repoName = $repoName = "${{ github.event.repository.name }}"
               $zipName = "$repoName-$version-$($proj.name)-$osName-$arch.zip"
