@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Parallel.Gui.ViewModels"
+             xmlns:local="using:Parallel.Gui"
+             x:Class="Parallel.Gui.Views.Parts.NoVaultCard"
+             x:DataType="vm:VaultPageViewModel">
+    <!-- Shown by every vault page while no vault is configured. -->
+    <Border Classes="card" Padding="18,16" IsVisible="{Binding HasNoVaults}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+            <Border Classes="icon-tile lg">
+                <PathIcon Data="{x:Static local:Icons.Vault}" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Classes="row-title" Text="No vault yet" />
+                <TextBlock Classes="muted small" TextWrapping="Wrap"
+                           Text="A vault is where backups are stored: a folder or external drive, an S3 bucket or an SSH server." />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="primary" Content="Add a vault" VerticalAlignment="Center"
+                    Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ShowVaultsCommand, FallbackValue={x:Null}}" />
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Parallel.Gui.ViewModels"
+             xmlns:views="using:Parallel.Gui.Views"
+             xmlns:local="using:Parallel.Gui"
+             x:Class="Parallel.Gui.Views.BrowserView"
+             x:DataType="vm:BrowserViewModel">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="PlaceTemplate" x:DataType="vm:PlaceItem">
+            <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,6"
+                    Foreground="{DynamicResource TextBrush}" FontWeight="Normal"
+                    Command="{Binding $parent[UserControl].((vm:BrowserViewModel)DataContext).OpenPlaceCommand}"
+                    CommandParameter="{Binding}" ToolTip.Tip="{Binding Detail}">
+                <StackPanel Spacing="5">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <PathIcon Data="{Binding Icon}" Width="15" Height="15" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Panel Height="4" Width="120" HorizontalAlignment="Left" Margin="25,0,0,0" IsVisible="{Binding IsDrive}">
+                        <Border Classes="bar-track" />
+                        <Border Classes="bar-fill" Width="{Binding BarWidth}" />
+                    </Panel>
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid ColumnDefinitions="220,*">
+        <!-- Places sidebar -->
+        <DockPanel Grid.Column="0" Margin="16,24,4,20">
+            <ToggleButton DockPanel.Dock="Bottom" IsChecked="{Binding IsSplit}" HorizontalAlignment="Stretch"
+                          ToolTip.Tip="Show two folders side by side">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{x:Static local:Icons.Split}" />
+                    <TextBlock Text="Dual pane" />
+                </StackPanel>
+            </ToggleButton>
+            <ScrollViewer>
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="label" Text="FAVORITES" Margin="10,0,0,4" />
+                    <ItemsControl ItemsSource="{Binding Favorites}" ItemTemplate="{StaticResource PlaceTemplate}" />
+                    <TextBlock Classes="label" Text="DRIVES" Margin="10,16,0,4" />
+                    <ItemsControl ItemsSource="{Binding Drives}" ItemTemplate="{StaticResource PlaceTemplate}" />
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- Panes -->
+        <Grid Grid.Column="1" x:Name="PaneGrid" ColumnDefinitions="*,Auto,Auto" Margin="8,16,20,20">
+            <views:BrowserPaneView Grid.Column="0" DataContext="{Binding LeftPane}" />
+            <GridSplitter Grid.Column="1" Width="12" ResizeDirection="Columns" Background="Transparent"
+                          IsVisible="{Binding IsSplit}" />
+            <views:BrowserPaneView Grid.Column="2" x:Name="RightPaneView" DataContext="{Binding RightPane}"
+                                   IsVisible="{Binding Owner.IsSplit}" />
+        </Grid>
+    </Grid>
+</UserControl>

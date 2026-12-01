@@ -1,0 +1,30 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Parallel.Gui.App"
+             xmlns:local="using:Parallel.Gui"
+             RequestedThemeVariant="Default">
+    <!-- "Default" ThemeVariant follows system theme variant. The Settings page can override it. -->
+
+    <Application.DataTemplates>
+        <local:ViewLocator />
+    </Application.DataTemplates>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Parallel Desktop/Styles/Theme.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <!-- Fixed Parallel red accent instead of the OS accent color, for a consistent look. -->
+        <Fluent2Theme>
+            <Fluent2Theme.Palettes>
+                <ColorPaletteResources x:Key="Light" Accent="#DD0000" RegionColor="#F4F4F5" />
+                <ColorPaletteResources x:Key="Dark" Accent="#DD0000" RegionColor="#09090B" />
+            </Fluent2Theme.Palettes>
+        </Fluent2Theme>
+        <StyleInclude Source="avares://Parallel Desktop/Styles/AppStyles.axaml" />
+    </Application.Styles>
+</Application>

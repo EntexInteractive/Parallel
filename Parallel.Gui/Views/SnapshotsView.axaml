@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Parallel.Gui.ViewModels"
+             xmlns:local="using:Parallel.Gui"
+             xmlns:parts="using:Parallel.Gui.Views.Parts"
+             x:Class="Parallel.Gui.Views.SnapshotsView"
+             x:DataType="vm:SnapshotsViewModel">
+
+    <Grid Classes="page" RowDefinitions="Auto,*" RowSpacing="16">
+        <StackPanel Spacing="16">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="page-title" Text="Snapshots" />
+                    <TextBlock Classes="page-subtitle" Text="Browse past backups and restore files or whole folders." />
+                </StackPanel>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding VaultNames}" SelectedItem="{Binding SelectedVaultName}"
+                          IsVisible="{Binding HasVaults}" IsEnabled="{Binding IsIdle}" MinWidth="200" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Classes="icon" ToolTip.Tip="Refresh" Command="{Binding RefreshCommand}" IsEnabled="{Binding IsIdle}"
+                        IsVisible="{Binding HasVaults}" VerticalAlignment="Center">
+                    <PathIcon Data="{x:Static local:Icons.Refresh}" />
+                </Button>
+            </Grid>
+
+            <parts:NoVaultCard />
+            <parts:OperationStatus />
+        </StackPanel>
+
+        <Grid Grid.Row="1" ColumnDefinitions="360,16,*" IsVisible="{Binding HasVaults}">
+            <!-- Snapshot list -->
+            <Border Classes="card">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="card-header">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                            <TextBlock Classes="section" Text="History" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="ghost sm" Content="Apply retention…" Command="{Binding ApplyRetentionCommand}"
+                                    IsEnabled="{Binding IsIdle}" ToolTip.Tip="Forget the snapshots this vault's retention policy does not keep, then prune" />
+                            <Button Grid.Column="2" Classes="icon" ToolTip.Tip="Forget the selected snapshot" Command="{Binding ForgetCommand}"
+                                    IsEnabled="{Binding IsIdle}">
+                                <PathIcon Data="{x:Static local:Icons.Delete}" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <ListBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SelectedSnapshot}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SnapshotRow">
+                                <StackPanel Spacing="2">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="{Binding TimeText}" FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="1" Classes="mono small muted" Text="{Binding ShortId}" />
+                                    </Grid>
+                                    <TextBlock Classes="muted small">
+                                        <Run Text="{Binding Host}" />
+                                        <Run Text=" · " />
+                                        <Run Text="{Binding FilesText}" />
+                                        <Run Text=" · " />
+                                        <Run Text="{Binding SizeText}" />
+                                    </TextBlock>
+                                    <Border Classes="badge" IsVisible="{Binding HasTags}" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding TagsText}" />
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Contents -->
+            <Border Grid.Column="2" Classes="card">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="card-header" Padding="8,6,14,6">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Button Classes="icon" ToolTip.Tip="Up" Command="{Binding UpCommand}" IsEnabled="{Binding CanGoUp}">
+                                <PathIcon Data="{x:Static local:Icons.ArrowUp}" />
+                            </Button>
+                            <TextBlock Grid.Column="1" Classes="mono small" Text="{Binding BrowsePath}" VerticalAlignment="Center"
+                                       TextTrimming="PathSegmentEllipsis" />
+                            <Button Grid.Column="2" Classes="primary sm" Command="{Binding RestoreCommand}" IsEnabled="{Binding HasSnapshot}"
+                                    ToolTip.Tip="Restores the ticked items, or everything shown here if nothing is ticked">
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Data="{x:Static local:Icons.Restore}" />
+                                    <TextBlock Text="Restore…" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <Panel>
+                        <ProgressBar Classes="thin" IsIndeterminate="True" IsVisible="{Binding IsLoadingTree}" VerticalAlignment="Top" Margin="10,4" />
+                        <ListBox Classes="dense" ItemsSource="{Binding Entries}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SnapshotEntryRow">
+                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="10" Background="Transparent"
+                                          DoubleTapped="OnEntryDoubleTapped">
+                                        <CheckBox IsChecked="{Binding IsChecked}" MinWidth="0" Padding="0" VerticalAlignment="Center" />
+                                        <PathIcon Grid.Column="1" Classes="file" Classes.folder="{Binding IsDirectory}" Data="{Binding Icon}" />
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                            <Border Classes="badge warning" IsVisible="{Binding IsStale}"
+                                                    ToolTip.Tip="This file could not be read during the backup; the previous version was kept">
+                                                <TextBlock Text="Previous version" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="3" Classes="muted small" Text="{Binding SizeText}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="4" Classes="subtle small" Text="{Binding ModifiedText}" VerticalAlignment="Center" MinWidth="120"
+                                                   TextAlignment="Right" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Panel>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Parallel.Gui.ViewModels"
+             xmlns:parts="using:Parallel.Gui.Views.Parts"
+             x:Class="Parallel.Gui.Views.MaintenanceView"
+             x:DataType="vm:MaintenanceViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="NumericUpDown.keep">
+            <Setter Property="Width" Value="140" />
+            <Setter Property="Minimum" Value="-1" />
+            <Setter Property="FormatString" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <StackPanel Classes="page form">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="page-title" Text="Maintenance" />
+                    <TextBlock Classes="page-subtitle" Text="Keep a vault tidy and verify that it can be restored." />
+                </StackPanel>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding VaultNames}" SelectedItem="{Binding SelectedVaultName}"
+                          IsVisible="{Binding HasVaults}" IsEnabled="{Binding IsIdle}" MinWidth="200" VerticalAlignment="Center" />
+            </Grid>
+
+            <parts:NoVaultCard />
+
+            <StackPanel Spacing="16" IsVisible="{Binding HasVaults}">
+                <parts:OperationStatus />
+
+                <Border Classes="card" IsVisible="{Binding HasReport}">
+                    <StackPanel>
+                        <Border Classes="card-header">
+                            <TextBlock Classes="section" Text="Result" />
+                        </Border>
+                        <SelectableTextBlock Classes="small" Margin="14,12" Text="{Binding Report}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Actions -->
+                <Border Classes="card">
+                    <StackPanel>
+                        <Border Classes="card-header">
+                            <TextBlock Classes="section" Text="Tasks" />
+                        </Border>
+                        <Border Classes="row first">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="row-title" Text="Check the vault" />
+                                    <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                               Text="Verifies that every snapshot is complete. Reading the data as well downloads it and confirms it decrypts; a percentage checks a random part each time." />
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <CheckBox Content="Read the data" IsChecked="{Binding ReadData}" />
+                                        <NumericUpDown Value="{Binding SubsetPercent}" Minimum="1" Maximum="100" Increment="5" FormatString="0'%'"
+                                                       Width="120" IsEnabled="{Binding ReadData}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Check" MinWidth="100" Command="{Binding CheckCommand}" IsEnabled="{Binding IsIdle}"
+                                        VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="row">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="row-title" Text="Prune" />
+                                    <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                               Text="Removes data that no snapshot uses any more, after snapshots were forgotten, and repacks partly used packs." />
+                                    <CheckBox Content="Dry run: only show what would be removed" IsChecked="{Binding PruneDryRun}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Prune" MinWidth="100" Command="{Binding PruneCommand}" IsEnabled="{Binding IsIdle}"
+                                        VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="row">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="row-title" Text="Remove stale locks" />
+                                    <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                               Text="Clears locks left by a backup that crashed or lost its connection. Locks held by running backups are kept." />
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Unlock" MinWidth="100" Command="{Binding UnlockCommand}" IsEnabled="{Binding IsIdle}"
+                                        VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <Border Classes="row">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="row-title" Text="Statistics" />
+                                    <TextBlock Classes="muted small" Text="Snapshots, unique data and space used in the vault." />
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Show" MinWidth="100" Command="{Binding StatsCommand}" IsEnabled="{Binding IsIdle}"
+                                        VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Retention -->
+                <Border Classes="card">
+                    <StackPanel>
+                        <Border Classes="card-header">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="section" Text="Retention policy" />
+                                <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                           Text="Which versions to keep. Applied after each automatic version and from the Snapshots page; restore points are always kept. 0 keeps none of that kind, -1 keeps all of them." />
+                            </StackPanel>
+                        </Border>
+                        <Grid Margin="14,12" ColumnDefinitions="*,Auto,32,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Last snapshots" VerticalAlignment="Center" />
+                            <NumericUpDown Grid.Row="0" Grid.Column="1" Classes="keep" Value="{Binding KeepLast}" />
+                            <TextBlock Grid.Row="0" Grid.Column="3" Text="Hourly" VerticalAlignment="Center" />
+                            <NumericUpDown Grid.Row="0" Grid.Column="4" Classes="keep" Value="{Binding KeepHourly}" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Daily" VerticalAlignment="Center" />
+                            <NumericUpDown Grid.Row="1" Grid.Column="1" Classes="keep" Value="{Binding KeepDaily}" />
+                            <TextBlock Grid.Row="1" Grid.Column="3" Text="Weekly" VerticalAlignment="Center" />
+                            <NumericUpDown Grid.Row="1" Grid.Column="4" Classes="keep" Value="{Binding KeepWeekly}" />
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Monthly" VerticalAlignment="Center" />
+                            <NumericUpDown Grid.Row="2" Grid.Column="1" Classes="keep" Value="{Binding KeepMonthly}" />
+                            <TextBlock Grid.Row="2" Grid.Column="3" Text="Yearly" VerticalAlignment="Center" />
+                            <NumericUpDown Grid.Row="2" Grid.Column="4" Classes="keep" Value="{Binding KeepYearly}" />
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Everything from the last (days)" VerticalAlignment="Center" />
+                            <NumericUpDown Grid.Row="3" Grid.Column="1" Classes="keep" Value="{Binding KeepWithinDays}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

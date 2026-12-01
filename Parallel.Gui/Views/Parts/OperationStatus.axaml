@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Parallel.Gui.ViewModels"
+             x:Class="Parallel.Gui.Views.Parts.OperationStatus"
+             x:DataType="vm:VaultPageViewModel">
+    <!--
+        Status line of a vault page: the last message, plus a thin progress bar and Cancel while an operation runs.
+        Hidden when there is nothing to say.
+    -->
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <Grid.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                <Binding Path="IsBusy" />
+                <Binding Path="StatusText" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
+            </MultiBinding>
+        </Grid.IsVisible>
+        <StackPanel Spacing="6" VerticalAlignment="Center">
+            <TextBlock Classes="muted small" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis"
+                       ToolTip.Tip="{Binding StatusText}" />
+            <ProgressBar Classes="thin" Minimum="0" Maximum="1" Value="{Binding ProgressValue}"
+                         IsIndeterminate="{Binding ProgressIndeterminate}" IsVisible="{Binding IsBusy}" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="sm" Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsBusy}"
+                VerticalAlignment="Center" />
+    </Grid>
+</UserControl>

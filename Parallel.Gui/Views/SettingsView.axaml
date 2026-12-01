@@ -1,0 +1,151 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Parallel.Gui.ViewModels"
+             xmlns:local="using:Parallel.Gui"
+             x:Class="Parallel.Gui.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <ScrollViewer>
+        <StackPanel Classes="page form">
+            <StackPanel Spacing="4">
+                <TextBlock Classes="page-title" Text="Settings" />
+                <TextBlock Classes="page-subtitle" Text="Changes are saved automatically." />
+            </StackPanel>
+
+            <!-- Appearance -->
+            <Border Classes="card">
+                <StackPanel>
+                    <Border Classes="card-header">
+                        <TextBlock Classes="section" Text="Appearance" />
+                    </Border>
+                    <Border Classes="row first">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="row-title" Text="Theme" />
+                                <TextBlock Text="Follow your system, or force light or dark." Classes="muted small" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="180"
+                                      VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Deleting -->
+            <Border Classes="card">
+                <StackPanel>
+                    <Border Classes="card-header">
+                        <TextBlock Classes="section" Text="Deleting" />
+                    </Border>
+                    <Border Classes="row first">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="row-title">
+                                    <Run Text="Move deleted items to the" />
+                                    <Run Text="{Binding TrashName}" />
+                                </TextBlock>
+                                <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                           Text="Recommended. This is the default in every delete confirmation; you can still choose permanent deletion each time." />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding UseTrash}" IsEnabled="{Binding TrashAvailable}"
+                                          OnContent="" OffContent="" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Browsing -->
+            <Border Classes="card">
+                <StackPanel>
+                    <Border Classes="card-header">
+                        <TextBlock Classes="section" Text="Browsing" />
+                    </Border>
+                    <Border Classes="row first">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="row-title" Text="Show hidden and system files" />
+                                <TextBlock Text="Also applies to the duplicate finder." Classes="muted small" />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowHiddenFiles}"
+                                          OnContent="" OffContent="" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Border Classes="row">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="row-title" Text="Show backup status" />
+                                <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                           Text="Inside backed-up folders: green is backed up, yellow has changed (or is new) since the last backup, red was deleted but is still in the vault. Ignored items keep the normal colour." />
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowBackupStatus}"
+                                          OnContent="" OffContent="" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Ignore rules -->
+            <Border Classes="card">
+                <StackPanel>
+                    <Border Classes="card-header">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="section" Text="Ignore rules" />
+                                <TextBlock Classes="muted small" TextWrapping="Wrap"
+                                           Text="Skipped by every vault's backups, the duplicate finder and the cleaner. Shared with the command line ('parallel ignore add --global')." />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="sm" Command="{Binding AddIgnoreRuleCommand}" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Data="{x:Static local:Icons.Plus}" />
+                                    <TextBlock Text="Add rule…" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <TextBlock Classes="muted small" Margin="14,12" IsVisible="{Binding HasNoIgnoreRules}"
+                               Text="No ignore rules yet. Examples: node_modules/   *.tmp   C:\Users\me\Downloads" />
+                    <ItemsControl ItemsSource="{Binding IgnoreRules}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Border Classes="row">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <TextBlock Classes="mono" Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <Button Grid.Column="1" Classes="icon" ToolTip.Tip="Remove rule"
+                                                Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).RemoveIgnoreRuleCommand}"
+                                                CommandParameter="{Binding}">
+                                            <PathIcon Data="{x:Static local:Icons.Close}" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Duplicates -->
+            <Border Classes="card">
+                <StackPanel>
+                    <Border Classes="card-header">
+                        <TextBlock Classes="section" Text="Duplicates" />
+                    </Border>
+                    <Border Classes="row first">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="row-title" Text="Ignore files smaller than (KB)" />
+                                <TextBlock Text="Tiny files are rarely worth de-duplicating and slow the search down." Classes="muted small" />
+                            </StackPanel>
+                            <NumericUpDown Grid.Column="1" Value="{Binding DuplicateMinSizeKb}" Minimum="0" Increment="64"
+                                           FormatString="0" Width="180" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="subtle small" TextWrapping="Wrap">
+                <Run Text="Settings file:" />
+                <Run Text="{Binding SettingsPath}" />
+            </TextBlock>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

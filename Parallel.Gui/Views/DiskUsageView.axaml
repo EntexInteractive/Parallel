@@ -1,0 +1,264 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Parallel.Gui.ViewModels"
+             xmlns:controls="using:Parallel.Gui.Controls"
+             xmlns:platform="using:Parallel.Core.Files.Platform"
+             xmlns:local="using:Parallel.Gui"
+             x:Class="Parallel.Gui.Views.DiskUsageView"
+             x:DataType="vm:DiskUsageViewModel">
+
+    <Grid Classes="page" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="16">
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Classes="page-title" Text="Disk usage" />
+            <TextBlock Classes="page-subtitle"
+                       Text="See what's taking up space. Click a block to find it in the tree; double-click a folder to zoom in." />
+        </StackPanel>
+
+        <!-- Target picker -->
+        <Border Grid.Row="1" Classes="card" Padding="18,16">
+            <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="260,*,Auto,Auto" ColumnSpacing="8">
+                    <ComboBox Grid.Column="0" HorizontalAlignment="Stretch" ItemsSource="{Binding Drives}"
+                              SelectedItem="{Binding SelectedDrive}" PlaceholderText="Choose a drive">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="platform:DriveEntry">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                    <PathIcon Classes="file" Data="{x:Static local:Icons.Drive}" />
+                                    <StackPanel Grid.Column="1" Spacing="4">
+                                        <TextBlock Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
+                                        <ProgressBar Classes="thin" Value="{Binding UsedPercent}" Maximum="100" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBox Grid.Column="1" Text="{Binding TargetPath}" PlaceholderText="Folder to analyze">
+                        <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding ScanCommand}" />
+                        </TextBox.KeyBindings>
+                    </TextBox>
+                    <Button Grid.Column="2" Content="Browse…" Command="{Binding BrowseCommand}" />
+                    <Panel Grid.Column="3">
+                        <Button Classes="primary" MinWidth="120" Command="{Binding ScanCommand}"
+                                IsVisible="{Binding !IsScanning}">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Data="{x:Static local:Icons.ChartPie}" />
+                                <TextBlock Text="Scan" />
+                            </StackPanel>
+                        </Button>
+                        <Button MinWidth="120" Content="Cancel" Command="{Binding ScanCancelCommand}"
+                                IsVisible="{Binding IsScanning}" />
+                    </Panel>
+                </Grid>
+                <StackPanel Spacing="6" IsVisible="{Binding IsScanning}">
+                    <ProgressBar Classes="thin" IsIndeterminate="True" />
+                    <TextBlock Text="{Binding StatusText}" Classes="muted small" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Summary tiles -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*,*" ColumnSpacing="12" IsVisible="{Binding HasResults}">
+            <Border Grid.Column="0" Classes="card" Padding="16,14">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border Classes="icon-tile" VerticalAlignment="Top">
+                        <PathIcon Data="{x:Static local:Icons.Drive}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Classes="muted small" Text="Total size" />
+                        <TextBlock Classes="stat-value" Text="{Binding TotalSizeText}" />
+                        <TextBlock Classes="subtle small" Text="{Binding ScanTimeText}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border Grid.Column="1" Classes="card" Padding="16,14">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border Classes="icon-tile" VerticalAlignment="Top">
+                        <PathIcon Data="{x:Static local:Icons.File}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Classes="muted small" Text="Files" />
+                        <TextBlock Classes="stat-value" Text="{Binding FileCountText}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border Grid.Column="2" Classes="card" Padding="16,14">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border Classes="icon-tile" VerticalAlignment="Top">
+                        <PathIcon Data="{x:Static local:Icons.Folder}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Classes="muted small" Text="Folders" />
+                        <TextBlock Classes="stat-value" Text="{Binding FolderCountText}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border Grid.Column="3" Classes="card" Padding="16,14">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border Classes="icon-tile" VerticalAlignment="Top">
+                        <PathIcon Data="{x:Static local:Icons.ChartPie}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Classes="muted small" Text="Largest file type" />
+                        <TextBlock Classes="stat-value" Text="{Binding TopTypeText}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="subtle small" Text="{Binding TopTypeDetail}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Results -->
+        <Grid Grid.Row="3" ColumnDefinitions="5*,12,6*" RowDefinitions="*,12,240">
+            <!-- Size tree -->
+            <Border Grid.Row="0" Grid.Column="0" Classes="card">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="column-header" Padding="14,8,20,8">
+                        <Grid ColumnDefinitions="*,84,128,64">
+                            <TextBlock Grid.Column="0" Classes="column-header" Text="Name" Margin="22,0,0,0" />
+                            <TextBlock Grid.Column="1" Classes="column-header" Text="Size" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="2" Classes="column-header" Text="Share" Margin="14,0,0,0" />
+                            <TextBlock Grid.Column="3" Classes="column-header" Text="Files" HorizontalAlignment="Right" />
+                        </Grid>
+                    </Border>
+                    <ListBox x:Name="TreeList" Classes="dense" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
+                        <ListBox.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Open" Command="{Binding OpenItemCommand}" />
+                                <MenuItem Header="Open in Browser" Command="{Binding OpenInBrowserCommand}" />
+                                <MenuItem Header="Show in folder" Command="{Binding RevealCommand}" />
+                                <MenuItem Header="Zoom into folder" Command="{Binding ZoomIntoCommand}" />
+                                <MenuItem Header="Find duplicates here" Command="{Binding FindDuplicatesCommand}" />
+                                <Separator />
+                                <MenuItem Header="Delete…" Command="{Binding DeleteSelectedCommand}" />
+                            </ContextMenu>
+                        </ListBox.ContextMenu>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SizeTreeRow">
+                                <Grid ColumnDefinitions="*,84,128,64" Background="Transparent">
+                                    <DockPanel Grid.Column="0" Margin="{Binding Indent}" ToolTip.Tip="{Binding Name}">
+                                        <Panel DockPanel.Dock="Left" Width="20">
+                                            <Button Classes="icon" Padding="3" Command="{Binding ToggleCommand}"
+                                                    IsVisible="{Binding HasChildren}" Focusable="False">
+                                                <PathIcon Data="{Binding ExpanderIcon}" Width="12" Height="12" />
+                                            </Button>
+                                        </Panel>
+                                        <PathIcon DockPanel.Dock="Left" Data="{Binding Icon}" Width="16" Height="16"
+                                                  Margin="4,0,8,0" Opacity="{Binding IconOpacity}"
+                                                  Foreground="{DynamicResource TextMutedBrush}" />
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                                    </DockPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding SizeText}" HorizontalAlignment="Right"
+                                               VerticalAlignment="Center" FontWeight="Medium" />
+                                    <Grid Grid.Column="2" ColumnDefinitions="56,*" ColumnSpacing="8" Margin="14,0,0,0" VerticalAlignment="Center">
+                                        <Panel Height="6" VerticalAlignment="Center">
+                                            <Border Classes="bar-track" />
+                                            <Border Classes="bar-fill" Width="{Binding BarWidth}" />
+                                        </Panel>
+                                        <TextBlock Grid.Column="1" Text="{Binding PercentText}" HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center" Classes="muted small" />
+                                    </Grid>
+                                    <TextBlock Grid.Column="3" Text="{Binding ItemsText}" HorizontalAlignment="Right"
+                                               VerticalAlignment="Center" Classes="muted small" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" ResizeDirection="Columns" Background="Transparent" />
+            <GridSplitter Grid.Row="1" Grid.Column="0" ResizeDirection="Rows" Background="Transparent" />
+
+            <!-- File types -->
+            <Border Grid.Row="2" Grid.Column="0" Classes="card">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="column-header" Padding="14,8,20,8">
+                        <Grid ColumnDefinitions="22,*,90,80,64">
+                            <TextBlock Grid.Column="1" Classes="column-header" Text="File type" />
+                            <TextBlock Grid.Column="2" Classes="column-header" Text="Size" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="3" Classes="column-header" Text="Files" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="4" Classes="column-header" Text="Share" HorizontalAlignment="Right" />
+                        </Grid>
+                    </Border>
+                    <ListBox Classes="dense" ItemsSource="{Binding Extensions}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ExtensionRow">
+                                <Grid ColumnDefinitions="22,*,90,80,64">
+                                    <Border Width="10" Height="10" CornerRadius="3" Background="{Binding Swatch}"
+                                            HorizontalAlignment="Left" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Label}" FontWeight="Medium" />
+                                    <TextBlock Grid.Column="2" Text="{Binding SizeText}" HorizontalAlignment="Right" />
+                                    <TextBlock Grid.Column="3" Text="{Binding CountText}" HorizontalAlignment="Right" Classes="muted" />
+                                    <TextBlock Grid.Column="4" Text="{Binding PercentText}" HorizontalAlignment="Right" Classes="muted" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Treemap -->
+            <Border Grid.Row="0" Grid.RowSpan="3" Grid.Column="2" Classes="card">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="card-header" Padding="8,6,14,6">
+                        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="4">
+                            <Button Grid.Column="0" Classes="icon" Command="{Binding ZoomOutCommand}"
+                                    IsEnabled="{Binding CanZoomOut}" ToolTip.Tip="Zoom out to the parent folder">
+                                <PathIcon Data="{x:Static local:Icons.ArrowUp}" />
+                            </Button>
+                            <Button Grid.Column="1" Classes="ghost sm" Content="Top"
+                                    Command="{Binding ZoomResetCommand}" IsEnabled="{Binding CanZoomOut}" />
+                            <TextBlock Grid.Column="2" Text="{Binding ZoomText}" VerticalAlignment="Center" Margin="6,0,0,0"
+                                       TextTrimming="PathSegmentEllipsis" Classes="muted small" />
+                        </Grid>
+                    </Border>
+                    <Panel>
+                        <controls:TreemapControl Margin="8"
+                                                 Background="{DynamicResource TreemapBackgroundBrush}"
+                                                 Root="{Binding TreemapRoot}"
+                                                 SelectedNode="{Binding SelectedNode}"
+                                                 HoveredNode="{Binding HoveredNode}"
+                                                 ExtensionColors="{Binding ExtensionColors}"
+                                                 Version="{Binding TreemapVersion}"
+                                                 ActivateCommand="{Binding ZoomIntoCommand}"
+                                                 IsVisible="{Binding HasResults}">
+                            <controls:TreemapControl.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Open" Command="{Binding OpenItemCommand}" />
+                                    <MenuItem Header="Open in Browser" Command="{Binding OpenInBrowserCommand}" />
+                                    <MenuItem Header="Show in folder" Command="{Binding RevealCommand}" />
+                                    <MenuItem Header="Zoom into folder" Command="{Binding ZoomIntoCommand}" />
+                                    <Separator />
+                                    <MenuItem Header="Delete…" Command="{Binding DeleteSelectedCommand}" />
+                                </ContextMenu>
+                            </controls:TreemapControl.ContextMenu>
+                        </controls:TreemapControl>
+
+                        <!-- Empty state -->
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10"
+                                    IsVisible="{Binding ShowEmptyState}" MaxWidth="320">
+                            <Border Classes="icon-tile xl">
+                                <PathIcon Data="{x:Static local:Icons.ChartPie}" />
+                            </Border>
+                            <TextBlock Text="No scan yet" Classes="section" HorizontalAlignment="Center" />
+                            <TextBlock Text="Pick a drive or folder above and press Scan to see a map of everything on it."
+                                       Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
+                        </StackPanel>
+
+                        <!-- Scanning state -->
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10"
+                                    IsVisible="{Binding IsScanning}" MaxWidth="320">
+                            <TextBlock Text="Scanning…" Classes="section" HorizontalAlignment="Center" />
+                            <ProgressBar Classes="thin" IsIndeterminate="True" Width="200" />
+                        </StackPanel>
+                    </Panel>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- Hovered / selected item -->
+        <TextBlock Grid.Row="4" Text="{Binding HoverText}" Classes="mono muted" TextTrimming="CharacterEllipsis" />
+    </Grid>
+</UserControl>

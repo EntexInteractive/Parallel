@@ -1,0 +1,292 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Design tokens, loosely following Tailwind's zinc (neutrals) scale, with Parallel red as the accent.
+        Always reference these with DynamicResource so light/dark switching works.
+    -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F4F4F5" />
+            <SolidColorBrush x:Key="SidebarBrush" Color="#FAFAFA" />
+            <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SurfaceAltBrush" Color="#F4F4F5" />
+            <SolidColorBrush x:Key="InputBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="StrokeBrush" Color="#E4E4E7" />
+            <SolidColorBrush x:Key="StrokeStrongBrush" Color="#D4D4D8" />
+            <SolidColorBrush x:Key="TextBrush" Color="#18181B" />
+            <SolidColorBrush x:Key="TextMutedBrush" Color="#71717A" />
+            <SolidColorBrush x:Key="TextSubtleBrush" Color="#A1A1AA" />
+            <SolidColorBrush x:Key="HoverBrush" Color="#0B18181B" />
+            <SolidColorBrush x:Key="PressedBrush" Color="#1418181B" />
+            <SolidColorBrush x:Key="ButtonHoverBrush" Color="#F4F4F5" />
+            <SolidColorBrush x:Key="SelectedBrush" Color="#FEF2F2" />
+            <SolidColorBrush x:Key="SelectedHoverBrush" Color="#FEE2E2" />
+            <SolidColorBrush x:Key="AccentBrush" Color="#DD0000" />
+            <SolidColorBrush x:Key="AccentHoverBrush" Color="#B30000" />
+            <SolidColorBrush x:Key="AccentSoftBrush" Color="#FEF2F2" />
+            <SolidColorBrush x:Key="AccentTextBrush" Color="#B30000" />
+            <SolidColorBrush x:Key="DangerBrush" Color="#DC2626" />
+            <SolidColorBrush x:Key="DangerHoverBrush" Color="#B91C1C" />
+            <SolidColorBrush x:Key="DangerSoftBrush" Color="#FEF2F2" />
+            <SolidColorBrush x:Key="DangerTextBrush" Color="#B91C1C" />
+            <SolidColorBrush x:Key="WarningSoftBrush" Color="#FEF3C7" />
+            <SolidColorBrush x:Key="WarningTextBrush" Color="#92400E" />
+            <SolidColorBrush x:Key="SuccessSoftBrush" Color="#DCFCE7" />
+            <SolidColorBrush x:Key="SuccessTextBrush" Color="#166534" />
+            <SolidColorBrush x:Key="TrackBrush" Color="#E4E4E7" />
+            <SolidColorBrush x:Key="TreemapBackgroundBrush" Color="#27272A" />
+            <SolidColorBrush x:Key="BackedUpBrush" Color="#15803D" />
+            <SolidColorBrush x:Key="NotBackedUpBrush" Color="#A16207" />
+            <SolidColorBrush x:Key="DeletedBrush" Color="#DC2626" />
+            <SolidColorBrush x:Key="OnlineOnlyBrush" Color="#2563EB" />
+            <SolidColorBrush x:Key="FolderIconBrush" Color="#E8A33D" />
+            <SolidColorBrush x:Key="FileIconBrush" Color="#A1A1AA" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="AppBackgroundBrush" Color="#09090B" />
+            <SolidColorBrush x:Key="SidebarBrush" Color="#0F0F12" />
+            <SolidColorBrush x:Key="SurfaceBrush" Color="#18181B" />
+            <SolidColorBrush x:Key="SurfaceAltBrush" Color="#202024" />
+            <SolidColorBrush x:Key="InputBrush" Color="#111114" />
+            <SolidColorBrush x:Key="StrokeBrush" Color="#27272A" />
+            <SolidColorBrush x:Key="StrokeStrongBrush" Color="#3F3F46" />
+            <SolidColorBrush x:Key="TextBrush" Color="#FAFAFA" />
+            <SolidColorBrush x:Key="TextMutedBrush" Color="#A1A1AA" />
+            <SolidColorBrush x:Key="TextSubtleBrush" Color="#71717A" />
+            <SolidColorBrush x:Key="HoverBrush" Color="#0FFFFFFF" />
+            <SolidColorBrush x:Key="PressedBrush" Color="#18FFFFFF" />
+            <SolidColorBrush x:Key="ButtonHoverBrush" Color="#27272A" />
+            <SolidColorBrush x:Key="SelectedBrush" Color="#26EF4444" />
+            <SolidColorBrush x:Key="SelectedHoverBrush" Color="#40EF4444" />
+            <SolidColorBrush x:Key="AccentBrush" Color="#DD0000" />
+            <SolidColorBrush x:Key="AccentHoverBrush" Color="#B30000" />
+            <SolidColorBrush x:Key="AccentSoftBrush" Color="#26EF4444" />
+            <SolidColorBrush x:Key="AccentTextBrush" Color="#F87171" />
+            <SolidColorBrush x:Key="DangerBrush" Color="#DC2626" />
+            <SolidColorBrush x:Key="DangerHoverBrush" Color="#B91C1C" />
+            <SolidColorBrush x:Key="DangerSoftBrush" Color="#1FEF4444" />
+            <SolidColorBrush x:Key="DangerTextBrush" Color="#FCA5A5" />
+            <SolidColorBrush x:Key="WarningSoftBrush" Color="#26F59E0B" />
+            <SolidColorBrush x:Key="WarningTextBrush" Color="#FCD34D" />
+            <SolidColorBrush x:Key="SuccessSoftBrush" Color="#2622C55E" />
+            <SolidColorBrush x:Key="SuccessTextBrush" Color="#86EFAC" />
+            <SolidColorBrush x:Key="TrackBrush" Color="#27272A" />
+            <SolidColorBrush x:Key="TreemapBackgroundBrush" Color="#111114" />
+            <SolidColorBrush x:Key="BackedUpBrush" Color="#4ADE80" />
+            <SolidColorBrush x:Key="NotBackedUpBrush" Color="#FACC15" />
+            <SolidColorBrush x:Key="DeletedBrush" Color="#F87171" />
+            <SolidColorBrush x:Key="OnlineOnlyBrush" Color="#60A5FA" />
+            <SolidColorBrush x:Key="FolderIconBrush" Color="#E8A33D" />
+            <SolidColorBrush x:Key="FileIconBrush" Color="#71717A" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace</FontFamily>
+
+    <LinearGradientBrush x:Key="LogoBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#E00000" Offset="0" />
+        <GradientStop Color="#B30000" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- ===== Button: default = "secondary" (white/zinc with border) ===== -->
+    <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource StrokeStrongBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Background="{TemplateBinding Background}"
+                                  BorderBrush="{TemplateBinding BorderBrush}"
+                                  BorderThickness="{TemplateBinding BorderThickness}"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  Padding="{TemplateBinding Padding}"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  Foreground="{TemplateBinding Foreground}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  RecognizesAccessKey="True">
+                    <ContentPresenter.Transitions>
+                        <Transitions>
+                            <BrushTransition Property="Background" Duration="0:0:0.12" />
+                        </Transitions>
+                    </ContentPresenter.Transitions>
+                </ContentPresenter>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+        </Style>
+        <Style Selector="^:pressed">
+            <Setter Property="RenderTransform" Value="scale(0.98)" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+
+        <!-- Primary: solid accent -->
+        <Style Selector="^.primary">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="^.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+        </Style>
+
+        <!-- Danger: outlined red. The accent is red too, so destructive actions are told apart by style, not color. -->
+        <Style Selector="^.danger">
+            <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}" />
+        </Style>
+        <Style Selector="^.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+        </Style>
+        <Style Selector="^.danger:pointerover">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <!-- Ghost: no chrome until hovered -->
+        <Style Selector="^.ghost">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="^.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        </Style>
+
+        <!-- Icon: square ghost button -->
+        <Style Selector="^.icon">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="7" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+        <Style Selector="^.icon:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style Selector="^.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        </Style>
+
+        <!-- Small: for card headers, toolbars, list rows and status bars -->
+        <Style Selector="^.sm">
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <!-- Column header in list views -->
+        <Style Selector="^.header">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+        <Style Selector="^.header:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== ToggleButton: ghost that turns accent-soft when checked ===== -->
+    <ControlTheme x:Key="{x:Type ToggleButton}" TargetType="ToggleButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Background="{TemplateBinding Background}"
+                                  BorderBrush="{TemplateBinding BorderBrush}"
+                                  BorderThickness="{TemplateBinding BorderThickness}"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  Padding="{TemplateBinding Padding}"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  Foreground="{TemplateBinding Foreground}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        </Style>
+        <Style Selector="^:checked">
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="^:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </ControlTheme>
+
+    <!-- ===== ListBoxItem: rounded rows with soft hover / accent selection ===== -->
+    <ControlTheme x:Key="{x:Type ListBoxItem}" TargetType="ListBoxItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="Margin" Value="0,1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Background="{TemplateBinding Background}"
+                                  CornerRadius="{TemplateBinding CornerRadius}"
+                                  Padding="{TemplateBinding Padding}"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  Foreground="{TemplateBinding Foreground}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        </Style>
+        <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+        </Style>
+        <Style Selector="^:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SelectedHoverBrush}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

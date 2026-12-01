@@ -1,0 +1,147 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Parallel.Gui.ViewModels"
+             xmlns:local="using:Parallel.Gui"
+             x:Class="Parallel.Gui.Views.DuplicatesView"
+             x:DataType="vm:DuplicatesViewModel">
+
+    <Grid Classes="page" RowDefinitions="Auto,Auto,*" RowSpacing="16">
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Classes="page-title" Text="Duplicates" />
+            <TextBlock Classes="page-subtitle"
+                       Text="Find identical files by content, not just name. One copy of every file is always kept." />
+        </StackPanel>
+
+        <!-- Search setup -->
+        <Border Grid.Row="1" Classes="card" Padding="18,16">
+            <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="*,24,220">
+                    <StackPanel Grid.Column="0" Spacing="8">
+                        <TextBlock Classes="field-label" Text="Search in" />
+                        <Border BorderBrush="{DynamicResource StrokeStrongBrush}" BorderThickness="1" CornerRadius="7"
+                                Background="{DynamicResource InputBrush}" Height="96">
+                            <Panel>
+                                <ListBox ItemsSource="{Binding Folders}" SelectedItem="{Binding SelectedFolder}" Classes="dense" Padding="4">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <PathIcon Classes="folder" Data="{x:Static local:Icons.Folder}" />
+                                                <TextBlock Text="{Binding}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock Text="No folders yet — add one to search." Classes="subtle small"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           IsVisible="{Binding !Folders.Count}" />
+                            </Panel>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Classes="sm" Command="{Binding AddFolderCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Data="{x:Static local:Icons.Plus}" />
+                                    <TextBlock Text="Add folder…" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="ghost sm" Content="Remove" Command="{Binding RemoveFolderCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Spacing="8">
+                        <TextBlock Classes="field-label" Text="Ignore files smaller than (KB)" />
+                        <NumericUpDown Value="{Binding MinSizeKb}" Minimum="0" Increment="64" FormatString="0" />
+                        <Panel Margin="0,4,0,0">
+                            <Button Classes="primary" HorizontalAlignment="Stretch" Command="{Binding ScanCommand}"
+                                    IsVisible="{Binding !IsScanning}">
+                                <StackPanel Orientation="Horizontal">
+                                    <PathIcon Data="{x:Static local:Icons.Copy}" />
+                                    <TextBlock Text="Find duplicates" />
+                                </StackPanel>
+                            </Button>
+                            <Button HorizontalAlignment="Stretch" Content="Cancel" Command="{Binding ScanCancelCommand}"
+                                    IsVisible="{Binding IsScanning}" />
+                        </Panel>
+                    </StackPanel>
+                </Grid>
+                <StackPanel Spacing="6">
+                    <ProgressBar Classes="thin" IsIndeterminate="True" IsVisible="{Binding IsScanning}" />
+                    <TextBlock Text="{Binding StatusText}" Classes="muted small" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Results -->
+        <Border Grid.Row="2" Classes="card">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Classes="card-header" Padding="8,6,14,6">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="2" IsEnabled="{Binding HasGroups}">
+                            <TextBlock Text="Keep:" Classes="muted small" VerticalAlignment="Center" Margin="4,0,6,0" />
+                            <Button Classes="ghost sm" Content="Newest" Command="{Binding MarkAllButNewestCommand}" />
+                            <Button Classes="ghost sm" Content="Oldest" Command="{Binding MarkAllButOldestCommand}" />
+                            <Button Classes="ghost sm" Content="Shortest path" Command="{Binding MarkAllButShortestPathCommand}" />
+                            <Border Classes="divider" Height="18" />
+                            <Button Classes="ghost sm" Content="Clear marks" Command="{Binding ClearMarksCommand}" />
+                        </StackPanel>
+                        <Border Grid.Column="2" Classes="badge accent" IsVisible="{Binding HasMarked}">
+                            <TextBlock Text="{Binding SummaryText}" />
+                        </Border>
+                        <Button Grid.Column="3" Classes="danger sm" IsEnabled="{Binding HasMarked}" Command="{Binding DeleteMarkedCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <PathIcon Data="{x:Static local:Icons.Delete}" />
+                                <TextBlock Text="Delete marked…" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <Panel>
+                    <ListBox x:Name="ResultList" ItemsSource="{Binding Rows}" Classes="dense" Padding="8,4">
+                        <ListBox.DataTemplates>
+                            <DataTemplate DataType="vm:DuplicateGroupViewModel" x:DataType="vm:DuplicateGroupViewModel">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="0,12,0,2">
+                                    <Border Classes="icon-tile sm">
+                                        <PathIcon Data="{x:Static local:Icons.Copy}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Detail}" Classes="muted small" />
+                                    </StackPanel>
+                                    <Border Grid.Column="2" Classes="badge">
+                                        <TextBlock Text="{Binding Reclaimable}" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                            <DataTemplate DataType="vm:DuplicateFileViewModel" x:DataType="vm:DuplicateFileViewModel">
+                                <Grid ColumnDefinitions="Auto,2*,3*,140,Auto" ColumnSpacing="10" Margin="30,0,0,0">
+                                    <CheckBox Grid.Column="0" IsChecked="{Binding IsMarked}" MinWidth="0" />
+                                    <TextBlock Grid.Column="1" Text="{Binding FileName}" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Folder}" VerticalAlignment="Center"
+                                               TextTrimming="PathSegmentEllipsis" Classes="muted small" ToolTip.Tip="{Binding Folder}" />
+                                    <TextBlock Grid.Column="3" Text="{Binding ModifiedText}" VerticalAlignment="Center" Classes="muted small" />
+                                    <Button Grid.Column="4" Classes="icon" ToolTip.Tip="Show in folder"
+                                            Command="{Binding $parent[ListBox].((vm:DuplicatesViewModel)DataContext).RevealCommand}"
+                                            CommandParameter="{Binding}">
+                                        <PathIcon Data="{x:Static local:Icons.Folder}" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.DataTemplates>
+                    </ListBox>
+
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MaxWidth="340"
+                                IsVisible="{Binding !HasGroups}">
+                        <Border Classes="icon-tile xl">
+                            <PathIcon Data="{x:Static local:Icons.Copy}" />
+                        </Border>
+                        <TextBlock Text="No duplicates to show" Classes="section" HorizontalAlignment="Center" />
+                        <TextBlock Text="Add folders above and run a search. Results are grouped by identical content."
+                                   Classes="muted" TextWrapping="Wrap" TextAlignment="Center" />
+                    </StackPanel>
+                </Panel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>
